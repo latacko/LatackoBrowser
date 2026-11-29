@@ -306,7 +306,7 @@ public class SiteRenderer : TextureRenderer, IDisposable
         {
             ImageMemoryBarrier2* _outputBarriers = stackalloc ImageMemoryBarrier2[2];
             _outputBarriers[0] = new(
-                srcStageMask: PipelineStageFlags2.ColorAttachmentOutputBit,
+                srcStageMask: PipelineStageFlags2.AllTransferBit,
                 srcAccessMask: 0,
 
                 dstStageMask: PipelineStageFlags2.ColorAttachmentOutputBit,

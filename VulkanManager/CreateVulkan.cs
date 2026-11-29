@@ -69,7 +69,23 @@ public unsafe class CreateVulkan : IDisposable
             createInfo.PpEnabledLayerNames = (byte**)SilkMarshal.StringArrayToPtr(ValidationLayers);
 
             var _debugCreateInfo = PopulateDebugMessengerCreateInfo();
-            createInfo.PNext = &_debugCreateInfo;
+
+            var enabledFeatures = stackalloc ValidationFeatureEnableEXT[]
+            {
+                ValidationFeatureEnableEXT.SynchronizationValidationExt
+            };
+
+            // 2. Wypełnij strukturę ValidationFeaturesEXT
+            var validationFeatures = new ValidationFeaturesEXT
+            {
+                SType = StructureType.ValidationFeaturesExt,
+                EnabledValidationFeatureCount = 1,
+                PEnabledValidationFeatures = enabledFeatures,
+
+                PNext = &_debugCreateInfo
+            };
+
+            createInfo.PNext = &validationFeatures;
         }
 
 
@@ -96,7 +112,10 @@ public unsafe class CreateVulkan : IDisposable
 
         if (ENABLE_VALIDATION_LAYERS)
         {
-            return extensions.Append(ExtDebugUtils.ExtensionName).ToArray();
+            return extensions
+                .Append(ExtDebugUtils.ExtensionName)
+                .Append("VK_EXT_validation_features")
+                .ToArray();
         }
 
         return extensions;
