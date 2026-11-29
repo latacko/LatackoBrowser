@@ -40,7 +40,7 @@ public unsafe partial class BrowserWindow
 
     int traceFrames;
 
-    long targetTicks = Stopwatch.Frequency / 60;
+    long targetTicks = Stopwatch.Frequency / 120;
     readonly Stopwatch stopwatch = Stopwatch.StartNew();
     long nextFrameTicks = Stopwatch.GetTimestamp();
 
@@ -126,7 +126,6 @@ public unsafe partial class BrowserWindow
     }
     private void Start()
     {
-        // coreManager.Start();
         transferCommandPoolManager = InstanceRegistry.Get<TransferCommandPoolManager>();
         ringBufferManager = InstanceRegistry.Get<RingBufferManager>();
         Console.WriteLine("Init texture renderer");
@@ -135,7 +134,6 @@ public unsafe partial class BrowserWindow
         textureRenderer.Init(swapchain.swapChainExtent.Width, swapchain.swapChainExtent.Height);
 
         Console.WriteLine("==============================  STARTING ADDING OBJECTS  ==============================");
-        // browserUI.Create();
     }
 
     private void OnFramebufferResize(Vector2D<int> newSize)
@@ -148,7 +146,7 @@ public unsafe partial class BrowserWindow
         var fb = window.FramebufferSize;
         if (fb.X == 0 || fb.Y == 0) return;
 
-        if (framebufferResized || fb != swapchain.framebufferSize) // field is set in RecreateSwapChain
+        if (framebufferResized || fb != swapchain.framebufferSize)
         {
             framebufferResized = false;
             RecreateResources();

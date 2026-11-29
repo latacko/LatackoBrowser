@@ -273,7 +273,7 @@ public class SiteRenderer : TextureRenderer, IDisposable
 
             SemaphoreSubmitInfo _signalSemaphoreInfo = new(
                 semaphore: vulkanEngine.renderCompleteSemaphores[FrameInFlight],
-                stageMask: PipelineStageFlags2.AllCommandsBit
+                stageMask: PipelineStageFlags2.ColorAttachmentOutputBit
             );
 
             submitInfo.SignalSemaphoreInfoCount = 1;
@@ -431,8 +431,8 @@ public class SiteRenderer : TextureRenderer, IDisposable
                 srcStageMask: PipelineStageFlags2.ColorAttachmentOutputBit,
                 srcAccessMask: AccessFlags2.ColorAttachmentWriteBit,
 
-                dstStageMask: PipelineStageFlags2.ColorAttachmentOutputBit,
-                dstAccessMask: 0,
+                dstStageMask: PipelineStageFlags2.AllTransferBit,
+                dstAccessMask: AccessFlags2.TransferReadBit,
 
                 oldLayout: ImageLayout.AttachmentOptimal,
                 newLayout: ImageLayout.TransferSrcOptimal,
