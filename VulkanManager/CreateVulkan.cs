@@ -109,7 +109,10 @@ public unsafe class CreateVulkan : IDisposable
     string[] GetRequiredExtensions(byte** requiredExtensions, uint count)
     {
         var extensions = SilkMarshal.PtrToStringArray((nint)requiredExtensions, (int)count);
-
+        foreach (var item in extensions)
+        {
+            Console.WriteLine("Required extension: " + item);
+        }
         if (ENABLE_VALIDATION_LAYERS)
         {
             return extensions

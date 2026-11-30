@@ -21,8 +21,7 @@ public unsafe partial class BrowserWindow
     bool framebufferResized;
 
     Vulkan.Swapchain swapchain;
-    internal KhrSurface khrSurface;
-    internal SurfaceKHR surface;
+    // internal SurfaceKHR surface;
 
     readonly CommandBuffer[] commandBuffers = new CommandBuffer[VulkanEngine.MAX_FRAMES_IN_FLIGHT];
     readonly Fence[] fences = new Fence[VulkanEngine.MAX_FRAMES_IN_FLIGHT];
@@ -67,13 +66,11 @@ public unsafe partial class BrowserWindow
 
     public void CreateSurfaceAndSwapchain()
     {
-        if (!Vulkan.CreateVulkan.vk!.TryGetInstanceExtension(Vulkan.CreateVulkan.vulkanInstance, out khrSurface))
-        {
-            throw new NotSupportedException("KHR_surface extension not found.");
-        }
+        
+        CreateSurface(Vulkan.CreateVulkan.vulkanInstance);
 
-        surface = window!.VkSurface!.Create<AllocationCallbacks>(Vulkan.CreateVulkan.vulkanInstance.ToHandle(), null).ToSurface();
-        swapchain = new(window.FramebufferSize, khrSurface, surface);
+        // surface = window!.VkSurface!.Create<AllocationCallbacks>(Vulkan.CreateVulkan.vulkanInstance.ToHandle(), null).ToSurface();
+        swapchain = new(new(800, 800), KhrSurface, surface);
     }
 
     void RecordCommandBuffer(CommandBuffer commandBuffer, uint imageIndex, Image siteRendererImg)
@@ -178,7 +175,7 @@ public unsafe partial class BrowserWindow
     void Dispose()
     {
         swapchain.Dispose();
-        khrSurface.DestroySurface(Vulkan.CreateVulkan.vulkanInstance, surface, null);
+        KhrSurface.DestroySurface(Vulkan.CreateVulkan.vulkanInstance, surface, null);
         for (int i = 0; i < VulkanEngine.MAX_FRAMES_IN_FLIGHT; i++)
         {
             CreateVulkan.vk.DestroySemaphore(LogicalDevice.device, imageAcquiredSemaphores[i], null);

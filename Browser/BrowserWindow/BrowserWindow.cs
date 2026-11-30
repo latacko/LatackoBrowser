@@ -1,9 +1,9 @@
 using Silk.NET.Maths;
 using Silk.NET.Input;
 using Silk.NET.Vulkan;
-using Silk.NET.Windowing;
+// using Silk.NET.Windowing;
 using Semaphore = Silk.NET.Vulkan.Semaphore;
-using Silk.NET.Windowing.Sdl;
+// using Silk.NET.Windowing.Sdl;
 using Silk.NET.Input.Sdl;
 using Vulkan;
 using GraphicsCore.Styles;
@@ -13,13 +13,14 @@ using VulkanManager;
 using VulkanManager.BufferManager;
 using InstanceFinderCore;
 using Renderer;
+using SdlManager;
 
 namespace Browser;
 
-public unsafe partial class BrowserWindow
+public unsafe partial class BrowserWindow: SdlWindow
 {
-    internal IWindow window;
-    private IInputContext inputContext;
+    // internal IWindow window;
+    // private IInputContext inputContext;
 
     private const int WIDTH = 800;
     private const int HEIGHT = 800;
@@ -58,44 +59,45 @@ public unsafe partial class BrowserWindow
 
     public void CreateWindow(string title)
     {
-        SdlWindowing.RegisterPlatform();
-        SdlInput.RegisterPlatform();
+        // SdlWindowing.RegisterPlatform();
+        // SdlInput.RegisterPlatform();
 
-        var options = WindowOptions.DefaultVulkan;
-        // options.WindowBorder = WindowBorder.Hidden;
-        options.Size = new Vector2D<int>(WIDTH, HEIGHT);
-        options.Title = title;
+        // var options = WindowOptions.DefaultVulkan;
+        // // options.WindowBorder = WindowBorder.Hidden;
+        // options.Size = new Vector2D<int>(WIDTH, HEIGHT);
+        // options.Title = title;
 
-        window = Window.Create(options);
+        // window = Window.Create(options);
 
-        window.Initialize();
-        inputContext = window.CreateInput();
-        foreach (var keyboard in inputContext.Keyboards)
-        {
-            keyboard.KeyDown += OnKeyDown;
-            keyboard.KeyUp += OnKeyUp;
-        }
+        // window.Initialize();
+        // inputContext = window.CreateInput();
+        // foreach (var keyboard in inputContext.Keyboards)
+        // {
+        //     keyboard.KeyDown += OnKeyDown;
+        //     keyboard.KeyUp += OnKeyUp;
+        // }
 
-        foreach (var mouse in inputContext.Mice)
-        {
-            mouse.MouseDown += OnMouseDown;
-            mouse.Click += OnMouseClick;
-            mouse.MouseMove += OnMouseMove;
-            mouse.Scroll += OnMouseScroll;
-        }
+        // foreach (var mouse in inputContext.Mice)
+        // {
+        //     mouse.MouseDown += OnMouseDown;
+        //     mouse.Click += OnMouseClick;
+        //     mouse.MouseMove += OnMouseMove;
+        //     mouse.Scroll += OnMouseScroll;
+        // }
         // Console.WriteLine($"Windowing backend: {window.GetType().Name}");
 
-        if (window.VkSurface is null)
-        {
-            throw new Exception("Windowing platform doesn't support Vulkan.");
-        }
+        // if (window.VkSurface is null)
+        // {
+        //     throw new Exception("Windowing platform doesn't support Vulkan.");
+        // }
 
         // Vulkan.VulkanEngine.Instance.CreateBuffers += CreateBuffers;
 
         //Assign events.
-        OnStart += Start;
-        window.Render += OnRender;
-        window.FramebufferResize += OnFramebufferResize;
+
+        // OnStart += Start;
+        // window.Render += OnRender;
+        // window.FramebufferResize += OnFramebufferResize;
     }
 
     public void SetTextureRenderer(TextureRenderer textureRenderer)
@@ -103,12 +105,13 @@ public unsafe partial class BrowserWindow
         this.textureRenderer = textureRenderer;
         textureRenderer.CreateVulkanEngine();
         CreateCommandBuffers(textureRenderer.GetVulkanEngine());
-        window.Update += textureRenderer.Update;
+
+        // window.Update += textureRenderer.Update;
     }
 
     public void SetTitle(string title)
     {
-        window.Title = title;
+        // window.Title = title;
     }
 
     unsafe void CreateCommandBuffers(VulkanEngine vulkanEngine)
@@ -143,14 +146,14 @@ public unsafe partial class BrowserWindow
 
     private void OnRender(double deltaTime)
     {
-        var fb = window.FramebufferSize;
-        if (fb.X == 0 || fb.Y == 0) return;
+        // var fb = window.FramebufferSize;
+        // if (fb.X == 0 || fb.Y == 0) return;
 
-        if (framebufferResized || fb != swapchain.framebufferSize)
-        {
-            framebufferResized = false;
-            RecreateResources();
-        }
+        // if (framebufferResized || fb != swapchain.framebufferSize)
+        // {
+        //     framebufferResized = false;
+        //     RecreateResources();
+        // }
 
         if (++traceFrames == 600)
         {
@@ -290,7 +293,7 @@ public unsafe partial class BrowserWindow
         {
             double fps = FPS.fpsFrames / FPS.fpsTimer;
             double avgMs = FPS.fpsTimer * 1000.0 / FPS.fpsFrames;
-            window.Title = $"Login screen | {fps:F0} FPS | avg {avgMs:F2} ms | worst {FPS.worstFrameMs:F2} ms. Allocated garbage: " + acumulatedGCInThread + " bytes";
+            // window.Title = $"Login screen | {fps:F0} FPS | avg {avgMs:F2} ms | worst {FPS.worstFrameMs:F2} ms. Allocated garbage: " + acumulatedGCInThread + " bytes";
             acumulatedGCInThread = 0;
             FPS.fpsTimer = 0;
             FPS.fpsFrames = 0;
@@ -322,56 +325,57 @@ public unsafe partial class BrowserWindow
 
     Vector2D<int> GetFrameBufferSize()
     {
-        return window.FramebufferSize;
+        return new(800, 800);
+        // return window.FramebufferSize;
     }
 
     void OnWindowMinimized()
     {
-        window.DoEvents();
+        // window.DoEvents();
     }
 
     void MainLoop()
     {
-        window.Run(() =>
-        {
-            // 1. Obliczamy punkt docelowy dla tej klatki
-            nextFrameTicks += targetTicks;
+        // window.Run(() =>
+        // {
+        //     // 1. Obliczamy punkt docelowy dla tej klatki
+        //     nextFrameTicks += targetTicks;
 
-            // 2. Precyzyjne uśpienie dostosowane do Linuxa
-            while (Stopwatch.GetTimestamp() < nextFrameTicks)
-            {
-                long remainingTicks = nextFrameTicks - Stopwatch.GetTimestamp();
-                // Konwersja pozostałych ticków na milisekunde
-                double remainingMs = (double)remainingTicks / Stopwatch.Frequency * 1000.0;
+        //     // 2. Precyzyjne uśpienie dostosowane do Linuxa
+        //     while (Stopwatch.GetTimestamp() < nextFrameTicks)
+        //     {
+        //         long remainingTicks = nextFrameTicks - Stopwatch.GetTimestamp();
+        //         // Konwersja pozostałych ticków na milisekunde
+        //         double remainingMs = (double)remainingTicks / Stopwatch.Frequency * 1000.0;
 
-                if (remainingMs > 1.0)
-                {
-                    // Linuxowy scheduler idealnie usypia wątek na ~1ms bez narzutu
-                    Thread.Sleep(1);
-                }
-                else if (remainingMs > 0)
-                {
-                    // Końcówka klatki (poniżej 1ms) dociągana mikro-pauzą
-                    Thread.SpinWait(5);
-                }
-            }
+        //         if (remainingMs > 1.0)
+        //         {
+        //             // Linuxowy scheduler idealnie usypia wątek na ~1ms bez narzutu
+        //             Thread.Sleep(1);
+        //         }
+        //         else if (remainingMs > 0)
+        //         {
+        //             // Końcówka klatki (poniżej 1ms) dociągana mikro-pauzą
+        //             Thread.SpinWait(5);
+        //         }
+        //     }
 
-            // 3. OCHRONA PRZED 14% CPU (Zabezpieczenie przed nadrabianiem klatek)
-            long currentTicks = Stopwatch.GetTimestamp();
-            if (currentTicks > nextFrameTicks + targetTicks)
-            {
-                // Jeśli renderowanie lub system operacyjny złapał laga, 
-                // resetujemy zegar do czasu obecnego, zamiast wpadać w pętlę 100% CPU.
-                nextFrameTicks = currentTicks;
-            }
+        //     // 3. OCHRONA PRZED 14% CPU (Zabezpieczenie przed nadrabianiem klatek)
+        //     long currentTicks = Stopwatch.GetTimestamp();
+        //     if (currentTicks > nextFrameTicks + targetTicks)
+        //     {
+        //         // Jeśli renderowanie lub system operacyjny złapał laga, 
+        //         // resetujemy zegar do czasu obecnego, zamiast wpadać w pętlę 100% CPU.
+        //         nextFrameTicks = currentTicks;
+        //     }
 
-            // 4. Cykl życia okna Silk.NET
-            window.DoEvents();
-            if (window.IsClosing) return;
+        //     // 4. Cykl życia okna Silk.NET
+        //     window.DoEvents();
+        //     if (window.IsClosing) return;
 
-            window.DoUpdate();
-            window.DoRender();
-        });
+        //     window.DoUpdate();
+        //     window.DoRender();
+        // });
 
         Vulkan.CreateVulkan.vk.DeviceWaitIdle(LogicalDevice.device);
     }
@@ -382,7 +386,7 @@ public unsafe partial class BrowserWindow
         // coreManager.Dispose();
         // primitiveModelsDb.Dispose();
         Dispose();
-        window.Reset();
-        window.Dispose();
+        // window.Reset();
+        // window.Dispose();
     }
 }

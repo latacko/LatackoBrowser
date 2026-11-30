@@ -278,7 +278,7 @@ public class SiteRenderer : TextureRenderer, IDisposable
 
             submitInfo.SignalSemaphoreInfoCount = 1;
             submitInfo.PSignalSemaphoreInfos = &_signalSemaphoreInfo;
-
+            Console.WriteLine("Rendering on frame in flight: " + FrameInFlight);
             var _result = Vulkan.CreateVulkan.vk.QueueSubmit2(LogicalDevice.GraphicsQueue, 1, &submitInfo, default);
 
             if (_result != Result.Success)
@@ -288,7 +288,7 @@ public class SiteRenderer : TextureRenderer, IDisposable
         }
     }
 
-    unsafe void RecordCommandBuffer(CommandBuffer commandBuffer, uint imageIndex)
+    unsafe void RecordCommandBuffer(CommandBuffer commandBuffer, uint frameInFlight)
     {
         using (SpeedscopeTrace.Begin("Begin command buffer"))
         {
@@ -315,7 +315,7 @@ public class SiteRenderer : TextureRenderer, IDisposable
                 oldLayout: ImageLayout.Undefined,
                 newLayout: ImageLayout.AttachmentOptimal,
 
-                image: imagesData[imageIndex].image,
+                image: imagesData[frameInFlight].image,
                 subresourceRange: new(
                     aspectMask: ImageAspectFlags.ColorBit,
                     levelCount: 1,
@@ -348,7 +348,7 @@ public class SiteRenderer : TextureRenderer, IDisposable
             CreateVulkan.vk.CmdPipelineBarrier2(commandBuffer, ref _barrierDependencyInfo);
 
             RenderingAttachmentInfo _colorAttachmentInfo = new(
-                imageView: imagesData[imageIndex].imageView,
+                imageView: imagesData[frameInFlight].imageView,
                 imageLayout: ImageLayout.AttachmentOptimal,
                 loadOp: AttachmentLoadOp.Clear,
                 storeOp: AttachmentStoreOp.Store,
@@ -370,7 +370,7 @@ public class SiteRenderer : TextureRenderer, IDisposable
             RenderingInfo _renderingInfo = new(
                 renderArea: new(
                     offset: new(0, 0),
-                    extent: slotSize[imageIndex]
+                    extent: slotSize[frameInFlight]
                 ),
                 layerCount: 1,
                 colorAttachmentCount: 1,
@@ -386,15 +386,15 @@ public class SiteRenderer : TextureRenderer, IDisposable
             Viewport _vp = new(
                 x: 0,
                 y: 0,
-                width: slotSize[imageIndex].Width,
-                height: slotSize[imageIndex].Height,
+                width: slotSize[frameInFlight].Width,
+                height: slotSize[frameInFlight].Height,
                 minDepth: 0,
                 maxDepth: 1
             );
             CreateVulkan.vk.CmdSetViewport(commandBuffer, 0, 1, &_vp);
             Rect2D _scissors = new(
                 offset: new(0, 0),
-                extent: slotSize[imageIndex]
+                extent: slotSize[frameInFlight]
             );
             CreateVulkan.vk.CmdSetScissor(commandBuffer, 0, 1, &_scissors);
         }
@@ -415,7 +415,7 @@ public class SiteRenderer : TextureRenderer, IDisposable
         {
             foreach (var shader in RenderEngine.Instance.Shaders)
             {
-                shader.Render(this, commandBuffer, imageIndex, wireframe);
+                shader.Render(this, commandBuffer, frameInFlight, wireframe);
             }
         }
 
@@ -427,7 +427,7 @@ public class SiteRenderer : TextureRenderer, IDisposable
         {
             Vulkan.CreateVulkan.vk.CmdEndRendering(commandBuffer);
 
-            ImageMemoryBarrier2 _barrierPresent = new(
+            ImageMemoryBarrier2 _barrierTransfer = new(
                 srcStageMask: PipelineStageFlags2.ColorAttachmentOutputBit,
                 srcAccessMask: AccessFlags2.ColorAttachmentWriteBit,
 
@@ -437,7 +437,7 @@ public class SiteRenderer : TextureRenderer, IDisposable
                 oldLayout: ImageLayout.AttachmentOptimal,
                 newLayout: ImageLayout.TransferSrcOptimal,
 
-                image: imagesData[imageIndex].image,
+                image: imagesData[frameInFlight].image,
                 subresourceRange: new(
                     aspectMask: ImageAspectFlags.ColorBit,
                     levelCount: 1,
@@ -445,12 +445,12 @@ public class SiteRenderer : TextureRenderer, IDisposable
                 )
             );
 
-            DependencyInfo _barrierPresentDependencyInfo = new(
+            DependencyInfo _barrierTransferDependencyInfo = new(
                 imageMemoryBarrierCount: 1,
-                pImageMemoryBarriers: &_barrierPresent
+                pImageMemoryBarriers: &_barrierTransfer
             );
 
-            Vulkan.CreateVulkan.vk.CmdPipelineBarrier2(commandBuffer, ref _barrierPresentDependencyInfo);
+            Vulkan.CreateVulkan.vk.CmdPipelineBarrier2(commandBuffer, ref _barrierTransferDependencyInfo);
 
             if (Vulkan.CreateVulkan.vk.EndCommandBuffer(commandBuffer) != Result.Success)
             {

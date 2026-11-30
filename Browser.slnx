@@ -11,6 +11,7 @@
   <Project Path="PrimitiveCore/PrimitiveCore.csproj" />
   <Project Path="RenderDocIntegration/RenderDocIntegration.csproj" />
   <Project Path="Renderer/Renderer.csproj" />
+  <Project Path="SdlManager/SdlManager.csproj" />
   <Project Path="SpeedScopeTrace/SpeedScopeTrace.csproj" />
   <Project Path="SvgLoader/SvgLoader.csproj" />
   <Project Path="TextCore/TextCore.csproj" />
