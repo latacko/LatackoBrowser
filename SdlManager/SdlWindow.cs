@@ -30,13 +30,19 @@ public abstract unsafe partial class SdlWindow : IDisposable
     public void Create(Utf8String title, int width, int height, SDL_WindowFlags flags = SDL_WindowFlags.SDL_WINDOW_VULKAN)
     {
         flags |= SDL_WindowFlags.SDL_WINDOW_VULKAN;
-        window_ptr = SDL_CreateWindow("test", 800, 800, flags);
+        window_ptr = SDL_CreateWindow("test", width, height, flags);
 
         SdlManager.RegisterWindow(this);
+
+        int _created_width=0;
+        int _created_height=0;
+        SDL_GetWindowSizeInPixels(window_ptr, &_created_width, &_created_height);
+        FramebufferSize = new(_created_width, _created_height);
     }
 
     public void CreateSurface(Instance vulkanInstance)
     {
+        this.vulkanInstance = vulkanInstance;
         if (!Vulkan.CreateVulkan.vk!.TryGetInstanceExtension(vulkanInstance, out khrSurface))
         {
             throw new NotSupportedException("KHR_surface extension not found.");
@@ -73,8 +79,9 @@ public abstract unsafe partial class SdlWindow : IDisposable
         SDL_SetWindowTitle(window_ptr, Encoding.UTF8.GetBytes(title));
     }
 
-    public void SetWidth(float width)
+    public void SetSize(int width, int height)
     {
+        SDL_SetWindowSize(window_ptr, width, height);
     }
 
     public virtual void Quit()

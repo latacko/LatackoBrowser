@@ -1,5 +1,6 @@
 using System.Numerics;
 using GraphicsCore;
+using Microsoft.Diagnostics.Tracing.Stacks.Formats;
 using Renderer;
 using Silk.NET.Input;
 using TextCore;
@@ -12,36 +13,58 @@ public partial class BrowserWindow
 {
     bool wireFrameRendering = false;
     float fontSize = 16;
-    private void OnKeyDown(IKeyboard keyboard, Key key, int arg3)
+    uint speedScopeSaves = 0;
+    bool resize=false;
+    private void KeyDown(SDL.SDL_Keycode key)
     {
         Console.WriteLine("Key down: " + key);
 
-        if (key == Key.W)
+        if (key == SDL.SDL_Keycode.SDLK_W)
         {
             wireFrameRendering = !wireFrameRendering;
-        } else if (key == Key.M)
+        }
+        else if (key == SDL.SDL_Keycode.SDLK_M)
         {
             TextShader.ShowMSDF = !TextShader.ShowMSDF;
-        } else if (key == Key.L)
+        }
+        else if (key == SDL.SDL_Keycode.SDLK_L)
         {
             TextShader.ShowLOD = !TextShader.ShowLOD;
-        } else if (key == Key.Right)
+        }
+        else if (key == SDL.SDL_Keycode.SDLK_RIGHT)
         {
             // browserUI.TextTest.Style.SetFontProperties(fontProperties=>fontProperties.SetFontSize(new(++fontSize)));
-        } else if (key == Key.Left)
+        }
+        else if (key == SDL.SDL_Keycode.SDLK_LEFT)
         {
             // browserUI.TextTest.Style.SetFontProperties(fontProperties=>fontProperties.SetFontSize(new(--fontSize)));
-        } else if (key == Key.R)
+        }
+        else if (key == SDL.SDL_Keycode.SDLK_R)
         {
-            CreateVulkan.vk.DeviceWaitIdle(LogicalDevice.device);
-            textureRenderer.Resize(swapchain.swapChainExtent.Width, swapchain.swapChainExtent.Height);
-        } else if (key == Key.T)
+            resize = !resize;
+        }
+        else if (key == SDL.SDL_Keycode.SDLK_T)
         {
             CreateVulkan.vk.DeviceWaitIdle(LogicalDevice.device);
             swapchain.RecreateSwapChain(GetFrameBufferSize, OnWindowMinimized);
-        } else if (key == Key.Y)
+        }
+        else if (key == SDL.SDL_Keycode.SDLK_Y)
         {
             CreateVulkan.vk.DeviceWaitIdle(LogicalDevice.device);
+        }
+        else if (key == SDL.SDL_Keycode.SDLK_S)
+        {
+            SpeedscopeTrace.Enabled = !SpeedscopeTrace.Enabled;
+
+            if (!SpeedscopeTrace.Enabled)
+            {
+                SpeedscopeTrace.Save("trace.speedscope_" + speedScopeSaves + ".json");
+                speedScopeSaves++;
+                Console.WriteLine("Saved trace");
+            } else
+            {
+                SpeedscopeTrace.Reset();
+            }
         }
     }
 

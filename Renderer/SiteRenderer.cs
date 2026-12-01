@@ -90,6 +90,7 @@ public class SiteRenderer : TextureRenderer, IDisposable
     public override void Init(uint width, uint height)
     {
         Resize(width, height);
+        // CreateResources();
         cameraBuffers.CreateBuffers();
 
         var _body = document.CreateElement(DocumentElements.Div)
@@ -115,14 +116,15 @@ public class SiteRenderer : TextureRenderer, IDisposable
         // dirty |= DirtyFlag.Size;
         stylesManager.AddFlag(StylesManager.DirtyFlag.ScreenSize);
         DisposeImages();
-        CreateResources();
     }
 
     void CreateResources()
     {
+        Console.WriteLine("Created resources for all slots");
         for (uint i = 0; i < VulkanEngine.MAX_FRAMES_IN_FLIGHT; i++)
         {
             CreateImageForSlot(i, targetSize);
+            slotSize[i] = targetSize;
         }
         depth.CreateDepthResources(targetSize.Width, targetSize.Height);
     }
@@ -139,6 +141,7 @@ public class SiteRenderer : TextureRenderer, IDisposable
     {
         if (slotSize[f].Width == targetSize.Width && slotSize[f].Height == targetSize.Height) return;
         if (imagesData[f].image.Handle != 0) imagesData[f].Dispose();   // safe: slot f's fence signaled
+        Console.WriteLine("Creating new image for slot: " + f + " at size " + targetSize.Width + "x" + targetSize.Height);
         CreateImageForSlot(f, targetSize);
         retiredDepth.Add((depth, VulkanEngine.MAX_FRAMES_IN_FLIGHT));
         depth = new();
@@ -152,6 +155,8 @@ public class SiteRenderer : TextureRenderer, IDisposable
         {
             if (imagesData[i].image.Handle != 0)
                 imagesData[i].Dispose();
+            imagesData[i] = default;
+            slotSize[i] = default;
         }
         if (depth.depthImage.Handle != 0)
         {

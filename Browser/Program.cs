@@ -29,7 +29,7 @@ unsafe
 
 Console.WriteLine("Set up vulkan");
 BrowserWindow browserWindow = new();
-browserWindow.Create("", 800, 800, SDL.SDL_WindowFlags.SDL_WINDOW_MOUSE_CAPTURE);
+browserWindow.Create("", 800, 800, SDL.SDL_WindowFlags.SDL_WINDOW_MOUSE_CAPTURE | SDL.SDL_WindowFlags.SDL_WINDOW_RESIZABLE);
 browserWindow.CreateSurfaceAndSwapchain();
 Console.WriteLine("Picking the best device");
 Console.WriteLine("Browser window surface " + browserWindow.surface);

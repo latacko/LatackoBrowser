@@ -13,9 +13,9 @@ public unsafe class CreateVulkan : IDisposable
     DebugUtilsMessengerEXT debugMessenger;
 
 #if DEBUG
-    public const bool ENABLE_VALIDATION_LAYERS = true;
+    public bool ENABLE_VALIDATION_LAYERS = true;
 #else
-    public const bool ENABLE_VALIDATION_LAYERS = false;
+    public bool ENABLE_VALIDATION_LAYERS = false;
 #endif
 
     internal static readonly string[] ValidationLayers =
@@ -25,6 +25,7 @@ public unsafe class CreateVulkan : IDisposable
 
     public void Create(byte** requiredExtensions, uint count)
     {
+        ENABLE_VALIDATION_LAYERS = Environment.GetEnvironmentVariable("NO_VALIDATION") == null || Environment.GetEnvironmentVariable("NO_VALIDATION") == "1";
         vk = Vk.GetApi();
         CreateInstance(requiredExtensions, count);
         SetUpDebugMessenger();
@@ -74,12 +75,13 @@ public unsafe class CreateVulkan : IDisposable
             {
                 ValidationFeatureEnableEXT.SynchronizationValidationExt
             };
-
+            bool sync = Environment.GetEnvironmentVariable("SYNC_VALIDATION") == null || Environment.GetEnvironmentVariable("SYNC_VALIDATION") == "1";
+            // bool sync = true;
             // 2. Wypełnij strukturę ValidationFeaturesEXT
             var validationFeatures = new ValidationFeaturesEXT
             {
                 SType = StructureType.ValidationFeaturesExt,
-                EnabledValidationFeatureCount = 1,
+                EnabledValidationFeatureCount = sync ? 1u : 0u,
                 PEnabledValidationFeatures = enabledFeatures,
 
                 PNext = &_debugCreateInfo
@@ -157,7 +159,7 @@ public unsafe class CreateVulkan : IDisposable
         {
             return Vk.False;
         }
-        // Console.WriteLine($"validation layer:" + SilkMarshal.PtrToString((nint)pCallbackData->PMessage));
+        Console.WriteLine($"validation layer:" + SilkMarshal.PtrToString((nint)pCallbackData->PMessage));
 
         return Vk.False;
     }

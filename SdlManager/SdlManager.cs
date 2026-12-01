@@ -1,6 +1,7 @@
 using System;
 using System.Diagnostics;
 using SDL;
+using Silk.NET.Core;
 using static SDL.SDL3;
 namespace SdlManager;
 
@@ -39,7 +40,8 @@ public static class SdlManager
     {
         SDL_Init(SDL_InitFlags.SDL_INIT_VIDEO);
     }
-
+    static int frameCount;
+    static double accumulatedTime;
     public static unsafe void Run()
     {
         SDL_Event e;
@@ -63,7 +65,22 @@ public static class SdlManager
 
                 w.Update(deltaTime);
                 w.Render(deltaTime);
+                frameCount++;
+                accumulatedTime += deltaTime;
             }
+
+            if (accumulatedTime >= 1.0)
+            {
+                // Console.WriteLine($"FPS: {frameCount / accumulatedTime:F1}");
+
+                frameCount = 0;
+                accumulatedTime = 0;
+            }
+        }
+
+        foreach (var item in new Dictionary<SDL_WindowID, SdlWindow>(windows))
+        {
+            item.Value.Dispose();
         }
 
         SDL_Quit();
@@ -81,6 +98,13 @@ public static class SdlManager
                 DestroyWindow(e.window.windowID);
                 if (windows.Count == 0)
                     run = false;
+                break;
+
+            case SDL_EventType.SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED:
+                windows[e.window.windowID].FramebufferResize(new(e.window.data1, e.window.data2));
+                break;
+            case SDL_EventType.SDL_EVENT_KEY_DOWN:
+                windows[e.window.windowID].KeyDown(e.key.key);
                 break;
         }
     }

@@ -48,7 +48,6 @@ public unsafe partial class BrowserWindow : SdlWindow
 
     public BrowserWindow()
     {
-        CreateWindow("Browser");
     }
 
     public void Run()
@@ -56,50 +55,6 @@ public unsafe partial class BrowserWindow : SdlWindow
         OnStart?.Invoke();
         MainLoop();
         CleanUp();
-    }
-
-    public void CreateWindow(string title)
-    {
-        // SdlWindowing.RegisterPlatform();
-        // SdlInput.RegisterPlatform();
-
-        // var options = WindowOptions.DefaultVulkan;
-        // // options.WindowBorder = WindowBorder.Hidden;
-        // options.Size = new Vector2D<int>(WIDTH, HEIGHT);
-        // options.Title = title;
-
-        // window = Window.Create(options);
-
-        // window.Initialize();
-        // inputContext = window.CreateInput();
-        // foreach (var keyboard in inputContext.Keyboards)
-        // {
-        //     keyboard.KeyDown += OnKeyDown;
-        //     keyboard.KeyUp += OnKeyUp;
-        // }
-
-        // foreach (var mouse in inputContext.Mice)
-        // {
-        //     mouse.MouseDown += OnMouseDown;
-        //     mouse.Click += OnMouseClick;
-        //     mouse.MouseMove += OnMouseMove;
-        //     mouse.Scroll += OnMouseScroll;
-        // }
-        // Console.WriteLine($"Windowing backend: {window.GetType().Name}");
-
-        // if (window.VkSurface is null)
-        // {
-        //     throw new Exception("Windowing platform doesn't support Vulkan.");
-        // }
-
-        // Vulkan.VulkanEngine.Instance.CreateBuffers += CreateBuffers;
-
-        //Assign events.
-
-
-        OnStart += Start;
-        // window.Render += OnRender;
-        // window.FramebufferResize += OnFramebufferResize;
     }
 
     public void SetTextureRenderer(TextureRenderer textureRenderer)
@@ -126,6 +81,9 @@ public unsafe partial class BrowserWindow : SdlWindow
     }
     public override void Start()
     {
+        OnFramebufferResize += FramebufferResize;
+        OnKeyDown += KeyDown;
+
         transferCommandPoolManager = InstanceRegistry.Get<TransferCommandPoolManager>();
         ringBufferManager = InstanceRegistry.Get<RingBufferManager>();
         Console.WriteLine("Init texture renderer");
@@ -138,7 +96,7 @@ public unsafe partial class BrowserWindow : SdlWindow
         base.Start();
     }
 
-    private void OnFramebufferResize(Vector2D<int> newSize)
+    private void FramebufferResize(Vector2D<int> newSize)
     {
         framebufferResized = true;
     }
@@ -149,14 +107,16 @@ public unsafe partial class BrowserWindow : SdlWindow
 
     protected override void OnRender(double deltaTime)
     {
-        // var fb = window.FramebufferSize;
-        // if (fb.X == 0 || fb.Y == 0) return;
+        var fb = FramebufferSize;
+        if (fb.X == 0 || fb.Y == 0) return;
 
-        // if (framebufferResized || fb != swapchain.framebufferSize)
-        // {
-        //     framebufferResized = false;
-        //     RecreateResources();
-        // }
+        if (framebufferResized || fb != swapchain.framebufferSize || resize)
+        {
+            // resize = false;
+            framebufferResized = false;
+            Console.WriteLine("Test2");
+            RecreateResources();
+        }
 
         if (++traceFrames == 600)
         {
@@ -187,6 +147,7 @@ public unsafe partial class BrowserWindow : SdlWindow
 
         if (_result == Result.ErrorOutOfDateKhr)
         {
+            Console.WriteLine("Test1");
             RecreateResources();
             return;
         }
@@ -224,7 +185,7 @@ public unsafe partial class BrowserWindow : SdlWindow
         using (SpeedscopeTrace.Begin("Submit"))
         {
             SubmitInfo2 submitInfo = new(
-                waitSemaphoreInfoCount: 2
+                waitSemaphoreInfoCount: 1
             );
             SemaphoreSubmitInfo* waitSemaphores = stackalloc SemaphoreSubmitInfo[]
             {
@@ -294,7 +255,7 @@ public unsafe partial class BrowserWindow : SdlWindow
         {
             double fps = FPS.fpsFrames / FPS.fpsTimer;
             double avgMs = FPS.fpsTimer * 1000.0 / FPS.fpsFrames;
-            Title = $"Login screen | {fps:F0} FPS | avg {avgMs:F2} ms | worst {FPS.worstFrameMs:F2} ms. Allocated garbage: " + acumulatedGCInThread + " bytes";
+            Title = $"Login screen | {fps:F0} FPS | avg {avgMs:F2} ms | worst {FPS.worstFrameMs:F2} ms. Allocated garbage: " + acumulatedGCInThread + " bytes. Debug resizing is: " + resize.ToString();
             acumulatedGCInThread = 0;
             FPS.fpsTimer = 0;
             FPS.fpsFrames = 0;
@@ -306,11 +267,14 @@ public unsafe partial class BrowserWindow : SdlWindow
 
     void RecreateResources()
     {
-        // Console.WriteLine("======================================= RESIZE " + swapchain.swapChainExtent.Width + "x" + swapchain.swapChainExtent.Height + " ====================================================");
         // sty.AddFlag(StylesManager.DirtyFlag.ScreenSize);
+        CreateVulkan.vk.DeviceWaitIdle(LogicalDevice.device);
+
         swapchain.RecreateSwapChain(GetFrameBufferSize, OnWindowMinimized);
+        Console.WriteLine($"Images: {swapchain.swapChainImages.Length}");
         RecreateRenderCompleteSemaphores();
-        textureRenderer.Resize(swapchain.swapChainExtent.Width, swapchain.swapChainExtent.Height);
+        // textureRenderer.Resize(swapchain.swapChainExtent.Width, swapchain.swapChainExtent.Height);
+        Console.WriteLine("New size: " + swapchain.swapChainExtent.Width + "x" + swapchain.swapChainExtent.Height);
     }
 
     void RecreateRenderCompleteSemaphores()
@@ -326,8 +290,7 @@ public unsafe partial class BrowserWindow : SdlWindow
 
     Vector2D<int> GetFrameBufferSize()
     {
-        return new(800, 800);
-        // return window.FramebufferSize;
+        return FramebufferSize;
     }
 
     void OnWindowMinimized()
@@ -390,4 +353,5 @@ public unsafe partial class BrowserWindow : SdlWindow
         // window.Reset();
         // window.Dispose();
     }
+
 }

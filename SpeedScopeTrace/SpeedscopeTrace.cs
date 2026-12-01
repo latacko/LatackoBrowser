@@ -5,14 +5,24 @@ public static class SpeedscopeTrace
 {
     struct Ev { public bool Open; public int Frame; public long Us; public long Bytes; }
 
-    static readonly long start = Stopwatch.GetTimestamp();
-    static readonly Dictionary<string, int> frameIds = new();
-    static readonly List<string> frameNames = new();
+    static long start = Stopwatch.GetTimestamp();
+    static Dictionary<string, int> frameIds = new();
+    static List<string> frameNames = new();
 
     [ThreadStatic] static List<Ev>? events;
-    static readonly List<(int tid, List<Ev> ev)> all = new();
-    static readonly object gate = new();
+    static List<(int tid, List<Ev> ev)> all = new();
+    static object gate = new();
     public static volatile bool Enabled = true;
+
+    public static void Reset()
+    {
+        start = Stopwatch.GetTimestamp();
+        frameIds = new();
+        frameNames = new();
+        events = null;
+        all = [];
+        gate = new();
+    }
     static int FrameId(string name)
     {
         lock (gate)
