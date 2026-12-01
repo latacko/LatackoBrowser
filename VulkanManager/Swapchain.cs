@@ -18,7 +18,7 @@ public unsafe class Swapchain : IDisposable
     internal static Format swapChainImageFormat;
     public bool recreatedSwapChain { get; internal set; }
 
-    internal ImageView[] swapChainImageViews;
+    // internal ImageView[] swapChainImageViews;
     // Framebuffer[] swapChainFrameBuffers;
 
     KhrSurface khrSurface;
@@ -114,13 +114,10 @@ public unsafe class Swapchain : IDisposable
 
     internal void CreateSwapChain(SwapchainKHR oldSwapchain = default)
     {
-        Console.WriteLine("CreateSwapChain: ");
-
         SwapChainSupportDetails _swapChainSupport = QuerySwapChainSupport(PhysicalDevice.physicalDevice);
 
         SurfaceFormatKHR _surfaceFormat = ChooseSwapSurfaceFormat(_swapChainSupport.Formats);
         PresentModeKHR _presentMode = ChooseSwapPresentMode(_swapChainSupport.PresentModes);
-        Console.WriteLine($"Present mode: {_presentMode}");
         Extent2D _extent = ChooseSwapExtent(_swapChainSupport.Capabilities);
 
         uint _imageCount = _swapChainSupport.Capabilities.MinImageCount + 1;
@@ -183,9 +180,6 @@ public unsafe class Swapchain : IDisposable
             khrSwapChain.GetSwapchainImages(LogicalDevice.device, swapChain, &_imageCount, imagesPtr);
         swapChainImageFormat = _surfaceFormat.Format;
         swapChainExtent = _extent;
-        Console.WriteLine("New swapchain extend: " + _extent.Width + "x" + _extent.Height);
-        Console.WriteLine($"Extent: {swapChainExtent.Width}x{swapChainExtent.Height}");
-        Console.WriteLine($"Image count: {_imageCount}");
         UnitsConverter.Update(swapChainExtent.Width, swapChainExtent.Height);
     }
 
@@ -194,7 +188,6 @@ public unsafe class Swapchain : IDisposable
         Stopwatch sw = new();
         sw.Start();
         this.framebufferSize = GetFrameBufferSize();
-        Console.WriteLine("Frame buffer size: " + framebufferSize);
 
         // TODO Implement minimalized event in sdl manager
         // while (framebufferSize.X == 0 || framebufferSize.Y == 0)
@@ -208,43 +201,33 @@ public unsafe class Swapchain : IDisposable
 
 
         CleanUpSwapChain(false);
-        Console.WriteLine($"CleanUpSwapChain: {sw.Elapsed.TotalMilliseconds:F3} ms");
 
         CreateSwapChain(oldSwapchain);
-        Console.WriteLine($"CreateSwapChain: {sw.Elapsed.TotalMilliseconds:F3} ms");
-
+        recreatedSwapChain = true;
 
         khrSwapChain?.DestroySwapchain(LogicalDevice.device, oldSwapchain, null);
 
 
-        Console.WriteLine($"Destroy old swapchain: {sw.Elapsed.TotalMilliseconds:F3} ms");
-
-        // CreateImageViews();
-        Console.WriteLine($"CreateImageViews: {sw.Elapsed.TotalMilliseconds:F3} ms");
-
-        Console.WriteLine($"TOTAL recreation: {sw.Elapsed.TotalMilliseconds:F3} ms");
+        CreateImageViews();
     }
 
     internal void CreateImageViews()
     {
-        Console.WriteLine("CreateImageViews: ");
-        swapChainImageViews = new ImageView[swapChainImages.Length];
+        // swapChainImageViews = new ImageView[swapChainImages.Length];
 
-        for (int i = 0; i < swapChainImages.Length; i++)
-        {
-            swapChainImageViews[i] = ImageHelper.CreateImageView(swapChainImages[i], swapChainImageFormat);
-            Console.WriteLine($"Created view: {swapChainImageViews[i].Handle}");
-        }
+        // for (int i = 0; i < swapChainImages.Length; i++)
+        // {
+        //     swapChainImageViews[i] = ImageHelper.CreateImageView(swapChainImages[i], swapChainImageFormat);
+        // }
     }
     void CleanUpSwapChain(bool destroySwapchain = true)
     {
-        Console.WriteLine("CleanUpSwapChain: ");
-        for (int i = 0; i < swapChainImageViews.Length; i++)
-        {
-            Console.WriteLine($"Destroying view: {swapChainImageViews[i].Handle}");
-            LogicalDevice.DestroyImageView(swapChainImageViews[i], null);
-        }
-        swapChainImageViews = [];
+        // for (int i = 0; i < swapChainImageViews.Length; i++)
+        // {
+        //     Console.WriteLine("Dispose image view for swapchain");
+        //     LogicalDevice.DestroyImageView(swapChainImageViews[i], null);
+        // }
+        // swapChainImageViews = [];
 
         if (destroySwapchain)
             khrSwapChain?.DestroySwapchain(LogicalDevice.device, swapChain, null);

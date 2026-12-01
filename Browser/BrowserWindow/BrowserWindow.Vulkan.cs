@@ -70,7 +70,7 @@ public unsafe partial class BrowserWindow
         CreateSurface(Vulkan.CreateVulkan.vulkanInstance);
 
         // surface = window!.VkSurface!.Create<AllocationCallbacks>(Vulkan.CreateVulkan.vulkanInstance.ToHandle(), null).ToSurface();
-        swapchain = new(new(800, 800), KhrSurface, surface);
+        swapchain = new(FramebufferSize, KhrSurface, surface);
     }
 
     void RecordCommandBuffer(CommandBuffer commandBuffer, uint imageIndex, Image siteRendererImg)

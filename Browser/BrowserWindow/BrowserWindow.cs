@@ -23,8 +23,6 @@ public unsafe partial class BrowserWindow : SdlWindow
     // internal IWindow window;
     // private IInputContext inputContext;
 
-    private const int WIDTH = 800;
-    private const int HEIGHT = 800;
 
     uint frameInFlight = 0;
 
@@ -114,7 +112,6 @@ public unsafe partial class BrowserWindow : SdlWindow
         {
             // resize = false;
             framebufferResized = false;
-            Console.WriteLine("Test2");
             RecreateResources();
         }
 
@@ -147,7 +144,6 @@ public unsafe partial class BrowserWindow : SdlWindow
 
         if (_result == Result.ErrorOutOfDateKhr)
         {
-            Console.WriteLine("Test1");
             RecreateResources();
             return;
         }
@@ -271,10 +267,8 @@ public unsafe partial class BrowserWindow : SdlWindow
         CreateVulkan.vk.DeviceWaitIdle(LogicalDevice.device);
 
         swapchain.RecreateSwapChain(GetFrameBufferSize, OnWindowMinimized);
-        Console.WriteLine($"Images: {swapchain.swapChainImages.Length}");
         RecreateRenderCompleteSemaphores();
-        // textureRenderer.Resize(swapchain.swapChainExtent.Width, swapchain.swapChainExtent.Height);
-        Console.WriteLine("New size: " + swapchain.swapChainExtent.Width + "x" + swapchain.swapChainExtent.Height);
+        textureRenderer.Resize(swapchain.swapChainExtent.Width, swapchain.swapChainExtent.Height);
     }
 
     void RecreateRenderCompleteSemaphores()

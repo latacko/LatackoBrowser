@@ -38,7 +38,7 @@ public class SiteRenderer : TextureRenderer, IDisposable
     #region Vulkan elements
     readonly ImageData[] imagesData = new ImageData[VulkanEngine.MAX_FRAMES_IN_FLIGHT];
     Depth depth = new();
-    readonly List<(Depth depth, int framesLeft)> retiredDepth = [];
+    // readonly List<(Depth depth, int framesLeft)> retiredDepth = [];
     Extent2D targetSize;                       // set by Resize(), no image work here
     readonly Extent2D[] slotSize = new Extent2D[VulkanEngine.MAX_FRAMES_IN_FLIGHT];
     // DirtyFlag dirty;
@@ -141,9 +141,8 @@ public class SiteRenderer : TextureRenderer, IDisposable
     {
         if (slotSize[f].Width == targetSize.Width && slotSize[f].Height == targetSize.Height) return;
         if (imagesData[f].image.Handle != 0) imagesData[f].Dispose();   // safe: slot f's fence signaled
-        Console.WriteLine("Creating new image for slot: " + f + " at size " + targetSize.Width + "x" + targetSize.Height);
         CreateImageForSlot(f, targetSize);
-        retiredDepth.Add((depth, VulkanEngine.MAX_FRAMES_IN_FLIGHT));
+        // retiredDepth.Add((depth, VulkanEngine.MAX_FRAMES_IN_FLIGHT));
         depth = new();
         depth.CreateDepthResources(targetSize.Width, targetSize.Height);
         slotSize[f] = targetSize;
@@ -154,12 +153,16 @@ public class SiteRenderer : TextureRenderer, IDisposable
         for (int i = 0; i < VulkanEngine.MAX_FRAMES_IN_FLIGHT; i++)
         {
             if (imagesData[i].image.Handle != 0)
+            {
+                // Console.WriteLine("Disposing old image view");
                 imagesData[i].Dispose();
+            }
             imagesData[i] = default;
             slotSize[i] = default;
         }
         if (depth.depthImage.Handle != 0)
         {
+                // Console.WriteLine("Disposing old depth");
             depth.Dispose();
         }
     }
@@ -229,16 +232,16 @@ public class SiteRenderer : TextureRenderer, IDisposable
     public unsafe void Render(uint frameInFlight)
     {
         EnsureSlot(frameInFlight);
-        for (int i = retiredDepth.Count - 1; i >= 0; i--)
-        {
-            var (d, left) = retiredDepth[i];
-            if (--left <= 0)
-            {
-                d.Dispose();
-                retiredDepth.RemoveAt(i);
-            }
-            else retiredDepth[i] = (d, left);
-        }
+        // for (int i = retiredDepth.Count - 1; i >= 0; i--)
+        // {
+        //     var (d, left) = retiredDepth[i];
+        //     if (--left <= 0)
+        //     {
+        //         d.Dispose();
+        //         retiredDepth.RemoveAt(i);
+        //     }
+        //     else retiredDepth[i] = (d, left);
+        // }
 
         using var _ = SpeedscopeTrace.Begin("Site Renderer Render");
         FrameInFlight = frameInFlight;

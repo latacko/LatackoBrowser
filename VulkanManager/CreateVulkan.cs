@@ -13,9 +13,9 @@ public unsafe class CreateVulkan : IDisposable
     DebugUtilsMessengerEXT debugMessenger;
 
 #if DEBUG
-    public bool ENABLE_VALIDATION_LAYERS = true;
+    public bool ENABLE_VALIDATION_LAYERS = Environment.GetEnvironmentVariable("NO_VALIDATION") == null || Environment.GetEnvironmentVariable("NO_VALIDATION") == "1";
 #else
-    public bool ENABLE_VALIDATION_LAYERS = false;
+    public const bool ENABLE_VALIDATION_LAYERS = false;
 #endif
 
     internal static readonly string[] ValidationLayers =
@@ -25,7 +25,6 @@ public unsafe class CreateVulkan : IDisposable
 
     public void Create(byte** requiredExtensions, uint count)
     {
-        ENABLE_VALIDATION_LAYERS = Environment.GetEnvironmentVariable("NO_VALIDATION") == null || Environment.GetEnvironmentVariable("NO_VALIDATION") == "1";
         vk = Vk.GetApi();
         CreateInstance(requiredExtensions, count);
         SetUpDebugMessenger();
@@ -75,7 +74,7 @@ public unsafe class CreateVulkan : IDisposable
             {
                 ValidationFeatureEnableEXT.SynchronizationValidationExt
             };
-            bool sync = Environment.GetEnvironmentVariable("SYNC_VALIDATION") == null || Environment.GetEnvironmentVariable("SYNC_VALIDATION") == "1";
+            bool sync = Environment.GetEnvironmentVariable("SYNC_VALIDATION") == "1";
             // bool sync = true;
             // 2. Wypełnij strukturę ValidationFeaturesEXT
             var validationFeatures = new ValidationFeaturesEXT
