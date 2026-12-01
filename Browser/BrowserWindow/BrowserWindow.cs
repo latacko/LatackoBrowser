@@ -14,10 +14,11 @@ using VulkanManager.BufferManager;
 using InstanceFinderCore;
 using Renderer;
 using SdlManager;
+using Microsoft.Diagnostics.Tracing.Parsers.Kernel;
 
 namespace Browser;
 
-public unsafe partial class BrowserWindow: SdlWindow
+public unsafe partial class BrowserWindow : SdlWindow
 {
     // internal IWindow window;
     // private IInputContext inputContext;
@@ -95,7 +96,8 @@ public unsafe partial class BrowserWindow: SdlWindow
 
         //Assign events.
 
-        // OnStart += Start;
+
+        OnStart += Start;
         // window.Render += OnRender;
         // window.FramebufferResize += OnFramebufferResize;
     }
@@ -107,11 +109,6 @@ public unsafe partial class BrowserWindow: SdlWindow
         CreateCommandBuffers(textureRenderer.GetVulkanEngine());
 
         // window.Update += textureRenderer.Update;
-    }
-
-    public void SetTitle(string title)
-    {
-        // window.Title = title;
     }
 
     unsafe void CreateCommandBuffers(VulkanEngine vulkanEngine)
@@ -127,7 +124,7 @@ public unsafe partial class BrowserWindow: SdlWindow
                 CreateVulkan.vk.AllocateCommandBuffers(LogicalDevice.device, ref commandBufferCI, commandBufferPtr);
         }
     }
-    private void Start()
+    public override void Start()
     {
         transferCommandPoolManager = InstanceRegistry.Get<TransferCommandPoolManager>();
         ringBufferManager = InstanceRegistry.Get<RingBufferManager>();
@@ -137,6 +134,8 @@ public unsafe partial class BrowserWindow: SdlWindow
         textureRenderer.Init(swapchain.swapChainExtent.Width, swapchain.swapChainExtent.Height);
 
         Console.WriteLine("==============================  STARTING ADDING OBJECTS  ==============================");
+
+        base.Start();
     }
 
     private void OnFramebufferResize(Vector2D<int> newSize)
@@ -144,7 +143,11 @@ public unsafe partial class BrowserWindow: SdlWindow
         framebufferResized = true;
     }
 
-    private void OnRender(double deltaTime)
+    protected override void OnUpdate(double deltaTime)
+    {
+    }
+
+    protected override void OnRender(double deltaTime)
     {
         // var fb = window.FramebufferSize;
         // if (fb.X == 0 || fb.Y == 0) return;
@@ -285,15 +288,13 @@ public unsafe partial class BrowserWindow: SdlWindow
         FPS.worstFrameMs = Math.Max(FPS.worstFrameMs, frameMs);
         FPS.fpsTimer += deltaTime;
         FPS.fpsFrames++;
-
         long _allocatedGB2 = GC.GetAllocatedBytesForCurrentThread();
         acumulatedGCInThread += _allocatedGB2 - _allocatedGB1;
-
         if (FPS.fpsTimer >= 0.1)   // update twice per second so it stays readable
         {
             double fps = FPS.fpsFrames / FPS.fpsTimer;
             double avgMs = FPS.fpsTimer * 1000.0 / FPS.fpsFrames;
-            // window.Title = $"Login screen | {fps:F0} FPS | avg {avgMs:F2} ms | worst {FPS.worstFrameMs:F2} ms. Allocated garbage: " + acumulatedGCInThread + " bytes";
+            Title = $"Login screen | {fps:F0} FPS | avg {avgMs:F2} ms | worst {FPS.worstFrameMs:F2} ms. Allocated garbage: " + acumulatedGCInThread + " bytes";
             acumulatedGCInThread = 0;
             FPS.fpsTimer = 0;
             FPS.fpsFrames = 0;

@@ -278,7 +278,6 @@ public class SiteRenderer : TextureRenderer, IDisposable
 
             submitInfo.SignalSemaphoreInfoCount = 1;
             submitInfo.PSignalSemaphoreInfos = &_signalSemaphoreInfo;
-            Console.WriteLine("Rendering on frame in flight: " + FrameInFlight);
             var _result = Vulkan.CreateVulkan.vk.QueueSubmit2(LogicalDevice.GraphicsQueue, 1, &submitInfo, default);
 
             if (_result != Result.Success)

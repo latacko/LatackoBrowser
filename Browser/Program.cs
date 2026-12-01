@@ -64,11 +64,14 @@ _transferCommandPoolManager.RegisterTransferManagers(InstanceRegistry.Get<RingBu
 _transferCommandPoolManager.RegisterTransferManagers(InstanceRegistry.Get<PrimitiveModelsDb>());
 
 SiteRenderer mainBrowser = new(new LoginSite());
+browserWindow.SetTextureRenderer(mainBrowser);
+browserWindow.Start();
 
 SdlManager.SdlManager.Run();
 
 // browserWindow.SetTextureRenderer(mainBrowser);
 // browserWindow.Run();
+
 
 // InstanceRegistry.Dispose();
 
